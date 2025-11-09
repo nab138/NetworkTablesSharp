@@ -54,6 +54,13 @@ namespace NetworkTablesSharp
             _queuedPublishes.TryAdd(topic, (type, properties));
         }
 
+
+        public void PublishTopic(string tablePath, string key, string type, Dictionary<string, object>? properties = null)
+        {
+            GetTable(tablePath).PublishTopic(key, type, properties);
+        }
+
+
         /// <summary>
         /// Publish a value to a topic
         /// </summary>
@@ -65,6 +72,11 @@ namespace NetworkTablesSharp
             {
                 Client.PublishValue(topic, value);
             }
+        }
+
+        public void PublishValue(string tablePath, string key, object value)
+        {
+            GetTable(tablePath).PublishValue(key, value);
         }
 
         /// <summary>
@@ -84,12 +96,17 @@ namespace NetworkTablesSharp
             _queuedSubscribes.TryAdd(topic, new Nt4SubscriptionOptions(period, all, topicsOnly, prefix));
         }
 
+        public void Subscribe(string tablePath, string key, double period = 0.1, bool all = false, bool topicsOnly = false, bool prefix = false)
+        {
+            GetTable(tablePath).Subscribe(key, period, all, topicsOnly, prefix);
+        }
+
         /// <summary>
         /// Get the latest value of a topic
         /// </summary>
         /// <param name="key">The topic to get the value of</param>
         /// <returns>The latest value of the topic, or default if it doesn't exist</returns>
-        public T GetValue<T>(string key)
+        public T? GetValue<T>(string key)
         {
             if (_values.TryGetValue(key, out var value))
             {
@@ -105,7 +122,7 @@ namespace NetworkTablesSharp
         /// <param name="key">The topic to get the value of</param>
         /// <param name="timestamp">The timestamp to get the value at</param>
         /// <returns>The most recent value before or at the given timestamp, or default if it doesn't exist</returns>
-        public T GetValue<T>(string key, long timestamp)
+        public T? GetValue<T>(string key, long timestamp)
         {
             if (_values.TryGetValue(key, out var value))
             {
@@ -113,6 +130,11 @@ namespace NetworkTablesSharp
             }
 
             return default;
+        }
+
+        public Nt4Table GetTable(string tablePath)
+        {
+            return new Nt4Table(this, tablePath);
         }
 
         /// <summary>
